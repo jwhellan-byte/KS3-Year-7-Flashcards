@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>KS3 Science — Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"] {
+  --bg:#0c0e14;--bg2:#13161f;--bg3:#1a1e2c;--border:#252a3b;--border2:#2f3650;
+  --text:#e4e8f5;--muted:#6a7494;--muted2:#4a5270;
+  --accent:#4f8eff;--accent-bg:rgba(79,142,255,.10);
+  --green:#34c97e;--green-bg:rgba(52,201,126,.10);
+  --amber:#f5a623;--amber-bg:rgba(245,166,35,.10);
+  --purple:#b57aff;--purple-bg:rgba(181,122,255,.10);
+  --red:#f06060;
+  --card-q:linear-gradient(160deg,#161b2e 0%,#111420 100%);
+  --card-a:linear-gradient(160deg,#0e1e17 0%,#0a1510 100%);
+  --shadow:0 4px 24px rgba(0,0,0,.55);
+}
+[data-theme="light"] {
+  --bg:#f5f6fa;--bg2:#ffffff;--bg3:#eceef6;--border:#d8dcea;--border2:#c4c9df;
+  --text:#1a1e2e;--muted:#7a82a0;--muted2:#9fa7c2;
+  --accent:#2c6ef2;--accent-bg:rgba(44,110,242,.08);
+  --green:#1faa65;--green-bg:rgba(31,170,101,.08);
+  --amber:#d9890e;--amber-bg:rgba(217,137,14,.08);
+  --purple:#7c3aed;--purple-bg:rgba(124,58,237,.08);
+  --red:#d94040;
+  --card-q:linear-gradient(160deg,#f0f3ff 0%,#e8ecfa 100%);
+  --card-a:linear-gradient(160deg,#eafaf3 0%,#dff5eb 100%);
+  --shadow:0 2px 12px rgba(0,0,0,.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  transition:background .25s,color .25s;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* ── Header ── */
+header{
+  position:-webkit-sticky;position:sticky;top:0;z-index:200;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:10px;height:58px;
+  -webkit-backdrop-filter:none;
+}
+.logo{font-family:'Instrument Serif',serif;font-size:1.1rem;color:var(--text);white-space:nowrap;flex-shrink:0}
+.logo span{color:var(--accent)}
+.header-sep{width:1px;height:24px;background:var(--border);flex-shrink:0}
+#gp-wrap{flex:1;min-width:0;max-width:200px;display:flex;flex-direction:column;gap:4px}
+#gp-bg{height:5px;border-radius:3px;background:var(--bg3);overflow:hidden}
+#gp-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .4s;width:0%}
+#gp-text{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{
+  background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;border-radius:8px;
+  font-family:'Syne',sans-serif;font-size:.75rem;font-weight:500;padding:6px 14px;
+  transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:6px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.hbtn:hover{border-color:var(--accent);color:var(--text)}
+.hbtn:active{border-color:var(--accent);color:var(--text);opacity:.8}
+#theme-btn{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;-webkit-appearance:none;appearance:none;touch-action:manipulation;}
+
+/* ── Selection panel ── */
+#sel-panel{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;overflow-x:hidden;
+}
+.sel-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.sel-label{font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-right:2px}
+.sel-btn{
+  background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;border-radius:7px;
+  font-family:'Syne',sans-serif;font-size:.72rem;font-weight:500;
+  padding:10px 12px;min-height:38px;
+  transition:background .15s,border-color .15s,color .15s;white-space:nowrap;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.sel-btn:active{opacity:.75}
+.sel-btn.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.sel-btn.bio.active{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.sel-btn.chem.active{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.sel-btn.phys.active{background:var(--purple-bg);border-color:var(--purple);color:var(--purple)}
+#shuffle-btn{
+  background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent);cursor:pointer;border-radius:8px;
+  font-family:'Syne',sans-serif;font-size:.75rem;font-weight:600;
+  padding:10px 16px;min-height:38px;transition:all .15s;display:flex;align-items:center;gap:6px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#shuffle-btn:active{background:var(--accent);color:#fff}
+
+/* ── Subject colour tags ── */
+.subject-tag{font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0}
+.subject-tag.bio{color:var(--green);background:var(--green-bg);border:1px solid rgba(52,201,126,.25)}
+.subject-tag.chem{color:var(--amber);background:var(--amber-bg);border:1px solid rgba(245,166,35,.25)}
+.subject-tag.phys{color:var(--purple);background:var(--purple-bg);border:1px solid rgba(181,122,255,.25)}
+
+/* ── Cards area ── */
+#cards-area{
+  flex:1;padding:20px max(16px,env(safe-area-inset-right)) 90px max(16px,env(safe-area-inset-left));
+  max-width:1200px;width:100%;margin:0 auto;
+}
+.ch-section{margin-bottom:40px}
+.ch-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.ch-num-tag{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:500;color:var(--accent);background:var(--accent-bg);border:1px solid rgba(79,142,255,.25);padding:3px 8px;border-radius:5px;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+.ch-title{font-family:'Instrument Serif',serif;font-size:1.15rem;color:var(--text);letter-spacing:-.01em;flex:1;min-width:0}
+.ch-stats{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);text-align:right;white-space:nowrap;flex-shrink:0;}
+.ch-prog{width:60px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:4px}
+.ch-prog-fill{height:100%;border-radius:2px;background:var(--green);transition:width .4s}
+
+/* ── Cards grid ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+
+.card-wrap{
+  perspective:1000px;-webkit-perspective:1000px;
+  height:195px;cursor:pointer;touch-action:manipulation;
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+}
+.card-wrap.tall{height:240px}
+.card-inner{
+  width:100%;height:100%;position:relative;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;
+  transition:-webkit-transform .5s cubic-bezier(.4,0,.2,1);transition:transform .5s cubic-bezier(.4,0,.2,1);
+  -webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform;
+}
+@media(hover:hover){
+  .card-wrap:hover .card-inner:not(.flipped){-webkit-transform:translateY(-2px);transform:translateY(-2px);}
+}
+.card-inner.flipped{-webkit-transform:rotateY(180deg);transform:rotateY(180deg);}
+.card-face{
+  position:absolute;inset:0;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;
+  border:1px solid var(--border);box-shadow:var(--shadow);
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+}
+.cf-front{background:var(--card-q)}
+.cf-back{
+  background:var(--card-a);border-color:rgba(52,201,126,.2);
+  -webkit-transform:rotateY(180deg) translateZ(0);transform:rotateY(180deg) translateZ(0);
+}
+.card-wrap.is-learned .cf-front{border-color:rgba(52,201,126,.35)}
+.card-topic-tag{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;flex-shrink:0}
+.card-q-text{font-family:'Instrument Serif',serif;font-size:1rem;line-height:1.5;color:var(--text);flex:1;overflow:hidden}
+.card-back-label{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:.07em;text-transform:uppercase;color:var(--green);margin-bottom:8px;opacity:.7;flex-shrink:0}
+.card-a-text{font-family:'Instrument Serif',serif;font-size:.97rem;line-height:1.45;color:#7ee8b0;flex:1;display:flex;align-items:center;overflow:hidden}
+[data-theme="light"] .card-a-text{color:#0d7a45}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;flex-shrink:0}
+.card-hint{font-size:.58rem;color:var(--muted2);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.learned-btn{
+  width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border2);background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;
+  transition:background .18s,border-color .18s,color .18s;flex-shrink:0;color:var(--muted2);
+  margin:-9px -9px -9px 0;-webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.learned-btn:active{border-color:var(--green);color:var(--green);opacity:.7}
+.learned-btn.is-learned{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0 0 3px var(--green-bg);}
+
+/* ── Empty state ── */
+#empty-msg{display:none;text-align:center;padding:60px 20px}
+#empty-msg h2{font-family:'Instrument Serif',serif;font-size:1.6rem;color:var(--muted);margin-bottom:8px}
+#empty-msg p{font-size:.85rem;color:var(--muted2)}
+
+/* ── Summary bar ── */
+#sum-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:150;
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:10px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.sum-item{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.sum-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sum-dot.blue{background:var(--accent)}.sum-dot.green{background:var(--green)}
+#reset-btn{
+  margin-left:auto;background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  border-radius:7px;font-family:'Syne',sans-serif;font-size:.7rem;font-weight:500;
+  padding:8px 12px;min-height:36px;transition:all .15s;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#reset-btn:active{border-color:var(--red);color:var(--red)}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+@media(max-width:400px){
+  .logo{font-size:.95rem}
+  #gp-wrap{max-width:130px}
+  .ch-title{font-size:1rem}
+  .card-q-text{font-size:.92rem}
+  .card-a-text{font-size:.88rem}
+}
+@media(max-width:600px){
+  .cards-grid{grid-template-columns:1fr}
+  .sel-group{width:100%}
+  #shuffle-btn{width:100%;justify-content:center}
+  .ch-header{flex-wrap:wrap}
+  .ch-stats{width:100%;text-align:left;display:flex;align-items:center;gap:8px}
+  .ch-prog{width:80px;margin-top:0}
+  .card-wrap{height:210px}
+  .card-wrap.tall{height:260px}
+}
+@media(min-width:601px) and (max-width:900px){
+  .cards-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-height:500px) and (max-width:900px){
+  .card-wrap{height:180px}
+  .card-wrap.tall{height:210px}
+  header{height:48px}
+  #cards-area{padding-top:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">KS3 Science <span>Flashcards</span></div>
+  <div class="header-sep"></div>
+  <div id="gp-wrap">
+    <div id="gp-bg"><div id="gp-bar"></div></div>
+    <div id="gp-text">0 of 0 learned</div>
+  </div>
+  <button class="hbtn" id="theme-btn" title="Toggle dark/light mode">🌙</button>
+</header>
+
+<div id="sel-panel">
+  <div class="sel-group">
+    <span class="sel-label">Subject</span>
+    <button class="sel-btn bio" data-action="bio">🧬 Biology</button>
+    <button class="sel-btn chem" data-action="chem">⚗️ Chemistry</button>
+    <button class="sel-btn phys" data-action="phys">⚡ Physics</button>
+    <button class="sel-btn" data-action="all">All Topics</button>
+  </div>
+  <div class="sel-group" id="ch-toggles">
+    <span class="sel-label">Topics</span>
+  </div>
+  <button id="shuffle-btn">⇄ Shuffle Order</button>
+</div>
+
+<div id="cards-area">
+  <div id="empty-msg">
+    <h2>Select a topic above ↑</h2>
+    <p>Choose Biology, Chemistry, Physics, All Topics, or pick individual topics.</p>
+  </div>
+  <div id="ch-container"></div>
+</div>
+
+<div id="sum-bar">
+  <div class="sum-item"><div class="sum-dot blue"></div><span id="sum-shown">0 cards shown</span></div>
+  <div class="sum-item"><div class="sum-dot green"></div><span id="sum-learned">0 learned</span></div>
+  <button id="reset-btn">↺ Reset visible</button>
+</div>
+
+<script>
+/* ═══════════════════════════ DATA ═══════════════════════════ */
+const CHAPTERS=[
+
+/* ── BIOLOGY ── */
+{id:"cells",num:"Bio 1",subject:"bio",title:"Cells",cards:[
+  {t:"Cell Structure",q:"What is a cell?",a:"The basic building block of living things"},
+  {t:"Cell Structure",q:"What does the nucleus do?",a:"Controls the cell and contains DNA"},
+  {t:"Cell Structure",q:"What does the cell membrane do?",a:"Controls what enters and leaves the cell"},
+  {t:"Cell Structure",q:"What does the cytoplasm do?",a:"Where most chemical reactions take place"},
+  {t:"Cell Structure",q:"What do mitochondria do?",a:"Where energy is released during aerobic respiration"},
+  {t:"Cell Structure",q:"What do ribosomes do?",a:"They make proteins"},
+  {t:"Cell Structure",q:"What does the cell wall do?",a:"Strengthens and supports the cell"},
+  {t:"Cell Structure",q:"What do chloroplasts do?",a:"Contain chlorophyll and carry out photosynthesis"},
+  {t:"Cell Structure",q:"What does the vacuole do?",a:"Contains cell sap and keeps the cell firm"},
+  {t:"Cell Structure",q:"State three differences between animal and plant cells.",a:"Plant cells have a cell wall, chloroplasts and a vacuole; animal cells do not"},
+  {t:"Specialised Cells",q:"Give three examples of specialised animal cells.",a:"Red blood cell, nerve cell, muscle cell"},
+  {t:"Specialised Cells",q:"Give two examples of specialised plant cells.",a:"Root hair cell, palisade cell"},
+  {t:"Specialised Cells",q:"Why are nerve cells long?",a:"So they can carry signals over long distances"},
+  {t:"Specialised Cells",q:"Why do nerve cells have many connections?",a:"To pass signals to many other cells"},
+  {t:"Specialised Cells",q:"What is an impulse?",a:"An electrical signal carried by a nerve cell"},
+  {t:"Specialised Cells",q:"What can muscle cells do?",a:"Contract (shorten)"},
+  {t:"Specialised Cells",q:"Why do muscle cells have many mitochondria?",a:"They need lots of energy for movement"},
+  {t:"Specialised Cells",q:"What is the function of haemoglobin in red blood cells?",a:"To carry oxygen"},
+  {t:"Specialised Cells",q:"Why do red blood cells not have a nucleus?",a:"To make more space for haemoglobin"},
+  {t:"Specialised Cells",q:"Describe the features of a root hair cell.",a:"Long extension, large surface area, no chloroplasts"},
+  {t:"Specialised Cells",q:"Why are root hair cells long and thin?",a:"Large surface area helps absorb water; no chloroplasts as they are underground"},
+  {t:"Specialised Cells",q:"Why do palisade cells contain many chloroplasts?",a:"To absorb as much light as possible"},
+  {t:"Specialised Cells",q:"Where are palisade cells found in a leaf?",a:"Near the top of the leaf"},
+  {t:"Transport",q:"What does diffusion mean?",a:"The movement of particles from high to low concentration"},
+  {t:"Transport",q:"Name two substances that move into cells by diffusion.",a:"Oxygen and nutrients"},
+  {t:"Transport",q:"Name one substance that moves out of cells by diffusion.",a:"Carbon dioxide"},
+  {t:"Transport",q:"What is osmosis?",a:"The movement of water through a partially permeable membrane"},
+  {t:"Transport",q:"Which part of a plant cell fills with water during osmosis?",a:"The vacuole"},
+  {t:"Transport",q:"What does unicellular mean?",a:"Made of one cell"},
+]},
+
+{id:"organisation",num:"Bio 2",subject:"bio",title:"Organisation & Breathing",cards:[
+  {t:"Levels of Organisation",q:"State the levels of organisation in living things in order.",a:"Cells, tissues, organs, organ systems"},
+  {t:"Levels of Organisation",q:"What is a tissue?",a:"A group of similar cells working together"},
+  {t:"Levels of Organisation",q:"What is an organ?",a:"A group of tissues working together"},
+  {t:"Levels of Organisation",q:"What is the function of the heart?",a:"To pump blood around the body"},
+  {t:"Levels of Organisation",q:"What is cardiac tissue made from?",a:"Muscle cells"},
+  {t:"Levels of Organisation",q:"What is the function of nervous tissue in the heart?",a:"It controls the heartbeat"},
+  {t:"Breathing",q:"What is ventilation?",a:"The movement of air in and out of the lungs"},
+  {t:"Breathing",q:"What is the name of the tube that carries air from the throat to the lungs?",a:"The trachea"},
+  {t:"Breathing",q:"What are the bronchi?",a:"Two tubes that branch from the trachea into each lung"},
+  {t:"Breathing",q:"What are alveoli?",a:"Tiny air sacs in the lungs where gas exchange happens"},
+  {t:"Breathing",q:"State the correct order of airflow into the lungs.",a:"Nose/mouth → trachea → bronchi → bronchioles → alveoli"},
+  {t:"Breathing",q:"Describe four adaptations of the alveoli.",a:"Large surface area, thin walls, moist surface, good blood supply"},
+  {t:"Breathing",q:"What is the diaphragm?",a:"A sheet of muscle below the lungs that controls breathing"},
+  {t:"Breathing",q:"What happens to the diaphragm during inhalation?",a:"It contracts and moves down"},
+  {t:"Breathing",q:"What happens to the intercostal muscles during inhalation?",a:"They contract and lift the ribcage up and out"},
+  {t:"Breathing",q:"What happens to the volume of the thorax during inhalation?",a:"It increases"},
+  {t:"Breathing",q:"What happens to the pressure in the thorax during inhalation?",a:"It decreases"},
+  {t:"Breathing",q:"Explain how pressure changes cause air to flow in during breathing.",a:"Air moves from high pressure to low pressure"},
+  {t:"Skeleton & Muscles",q:"Give four functions of the skeleton.",a:"Support, protect organs, help movement, make blood cells"},
+  {t:"Skeleton & Muscles",q:"What does cartilage do?",a:"Cushions joints — a smooth tissue on the ends of bones"},
+  {t:"Skeleton & Muscles",q:"What do ligaments do?",a:"Hold bones together"},
+  {t:"Skeleton & Muscles",q:"What do tendons do?",a:"Attach muscles to bones"},
+  {t:"Skeleton & Muscles",q:"Name the two main muscles in the upper arm.",a:"Biceps and triceps"},
+  {t:"Skeleton & Muscles",q:"What are antagonistic muscles?",a:"Pairs of muscles that work in opposite directions"},
+  {t:"Skeleton & Muscles",q:"What happens when a muscle contracts?",a:"It shortens"},
+]},
+
+{id:"reproduction",num:"Bio 3",subject:"bio",title:"Reproduction",cards:[
+  {t:"Puberty & Hormones",q:"What is puberty?",a:"The stage when the body develops into an adult"},
+  {t:"Puberty & Hormones",q:"What is a hormone?",a:"A chemical messenger carried in the blood"},
+  {t:"Puberty & Hormones",q:"Give three changes in males during puberty.",a:"Voice deepens, body hair grows, shoulders broaden"},
+  {t:"Puberty & Hormones",q:"Give three changes in females during puberty.",a:"Breasts develop, body hair grows, periods begin"},
+  {t:"Human Reproduction",q:"What is sexual reproduction?",a:"Producing offspring using genetic material from two parents"},
+  {t:"Human Reproduction",q:"What is a gamete?",a:"A sex cell (sperm or egg)"},
+  {t:"Human Reproduction",q:"What is a zygote?",a:"A fertilised egg cell"},
+  {t:"Human Reproduction",q:"What is a foetus?",a:"An unborn baby after 8 weeks of development"},
+  {t:"Human Reproduction",q:"What does the uterus do?",a:"Protects and supports the developing baby"},
+  {t:"Human Reproduction",q:"Where does fertilisation occur in females?",a:"In the oviduct"},
+  {t:"Human Reproduction",q:"How many chromosomes are in human body cells?",a:"46 (23 pairs)"},
+  {t:"Human Reproduction",q:"How many chromosomes are in gametes?",a:"23"},
+  {t:"Human Reproduction",q:"How long is a human pregnancy?",a:"About 40 weeks"},
+  {t:"Human Reproduction",q:"Where does the foetus get oxygen and nutrients?",a:"Through the placenta"},
+  {t:"Human Reproduction",q:"What does amniotic fluid do?",a:"Protects and cushions the foetus"},
+  {t:"Menstrual Cycle",q:"How long is the menstrual cycle?",a:"About 28 days"},
+  {t:"Menstrual Cycle",q:"What is ovulation?",a:"The release of an egg from the ovary"},
+  {t:"Menstrual Cycle",q:"When does ovulation typically occur in the cycle?",a:"Around day 14"},
+  {t:"Menstrual Cycle",q:"Why does the uterine lining thicken?",a:"To prepare for a fertilised egg"},
+  {t:"Plant Reproduction",q:"Which part of the flower produces pollen?",a:"The anther"},
+  {t:"Plant Reproduction",q:"Which part of the flower catches pollen?",a:"The stigma"},
+  {t:"Plant Reproduction",q:"What is pollination?",a:"The transfer of pollen between flowers"},
+  {t:"Plant Reproduction",q:"Give two methods of pollination.",a:"Wind and insects"},
+  {t:"Plant Reproduction",q:"What does the ovary develop into after fertilisation?",a:"A fruit"},
+  {t:"Plant Reproduction",q:"What do ovules develop into?",a:"Seeds"},
+  {t:"Plant Reproduction",q:"State three conditions needed for germination.",a:"Water, oxygen and warmth"},
+  {t:"Plant Reproduction",q:"Name four methods of seed dispersal.",a:"Wind, animals, water, explosive pods"},
+]},
+
+/* ── CHEMISTRY ── */
+{id:"particles",num:"Chem 1",subject:"chem",title:"Particles & States of Matter",cards:[
+  {t:"States of Matter",q:"State the three common states of matter.",a:"Solid, liquid and gas"},
+  {t:"States of Matter",q:"How are particles arranged in a solid?",a:"Closely packed and fixed in place"},
+  {t:"States of Matter",q:"How are particles arranged in a liquid?",a:"Close together and can move past each other"},
+  {t:"States of Matter",q:"How are particles arranged in a gas?",a:"Far apart and moving quickly"},
+  {t:"States of Matter",q:"Can gases be compressed?",a:"Yes"},
+  {t:"Changes of State",q:"What is the process of solid to liquid called?",a:"Melting"},
+  {t:"Changes of State",q:"What is the process of liquid to gas called?",a:"Boiling (or evaporation)"},
+  {t:"Changes of State",q:"What is the process of gas to liquid called?",a:"Condensing"},
+  {t:"Changes of State",q:"What is the process of liquid to solid called?",a:"Freezing"},
+  {t:"Changes of State",q:"What is the melting point of water?",a:"0°C"},
+  {t:"Changes of State",q:"What is the boiling point of water?",a:"100°C"},
+  {t:"Changes of State",q:"What is evaporation?",a:"A liquid turning into a gas at the surface, below boiling point"},
+  {t:"Changes of State",q:"What is sublimation?",a:"The change from a solid directly to a gas"},
+  {t:"Changes of State",q:"Where does boiling happen vs evaporation?",a:"Boiling happens throughout the liquid; evaporation happens at the surface"},
+  {t:"Diffusion",q:"What is diffusion?",a:"The movement of particles from high to low concentration caused by random motion"},
+  {t:"Diffusion",q:"Which state of matter diffuses fastest?",a:"Gases"},
+  {t:"Diffusion",q:"State three factors that affect the rate of diffusion.",a:"Temperature, particle size, state of matter"},
+  {t:"Gas Pressure",q:"What happens to gas pressure if the number of particles increases?",a:"Pressure increases"},
+  {t:"Gas Pressure",q:"What happens to gas pressure when particles are heated?",a:"Pressure increases"},
+  {t:"Gas Pressure",q:"Why does tyre pressure increase when driving?",a:"The air inside heats up, so particles move faster and hit the walls harder"},
+  {t:"Gas Pressure",q:"What is the formula for gas pressure?",a:"Pressure = force ÷ area"},
+]},
+
+{id:"elements",num:"Chem 2",subject:"chem",title:"Elements, Compounds & Reactions",cards:[
+  {t:"Atoms & Elements",q:"What is an element?",a:"A substance made of only one type of atom"},
+  {t:"Atoms & Elements",q:"What is an atom?",a:"A particle made of protons, neutrons and electrons"},
+  {t:"Atoms & Elements",q:"Name the three subatomic particles.",a:"Protons, neutrons and electrons"},
+  {t:"Atoms & Elements",q:"Where are protons and neutrons found in an atom?",a:"In the nucleus"},
+  {t:"Atoms & Elements",q:"Where are electrons found in an atom?",a:"In shells around the nucleus"},
+  {t:"Atoms & Elements",q:"How many elements are there?",a:"118"},
+  {t:"Compounds & Mixtures",q:"What is a compound?",a:"A substance made from atoms of different elements chemically joined"},
+  {t:"Compounds & Mixtures",q:"What is a molecule?",a:"Two or more atoms chemically bonded together"},
+  {t:"Compounds & Mixtures",q:"What is a mixture?",a:"Substances mixed together but not chemically joined"},
+  {t:"Compounds & Mixtures",q:"What is the formula for water?",a:"H₂O"},
+  {t:"Compounds & Mixtures",q:"What is the formula for carbon dioxide?",a:"CO₂"},
+  {t:"Compounds & Mixtures",q:"What is the formula for methane?",a:"CH₄"},
+  {t:"Chemical Reactions",q:"Give three signs of a chemical reaction.",a:"Colour change, temperature change, gas produced"},
+  {t:"Chemical Reactions",q:"What are reactants?",a:"The substances you start with in a reaction"},
+  {t:"Chemical Reactions",q:"What are products?",a:"The substances you make in a reaction"},
+  {t:"Chemical Reactions",q:"What is combustion?",a:"A reaction of a fuel with oxygen that releases energy"},
+  {t:"Chemical Reactions",q:"State the word equation for combustion of methane.",a:"Methane + oxygen → carbon dioxide + water"},
+  {t:"Chemical Reactions",q:"State the law of conservation of mass.",a:"Mass is not created or destroyed in a reaction"},
+  {t:"Chemical Reactions",q:"Why does mass appear to increase when magnesium burns?",a:"Oxygen from the air is added to the magnesium"},
+  {t:"Energy in Reactions",q:"What is an exothermic reaction?",a:"A reaction that releases energy to the surroundings"},
+  {t:"Energy in Reactions",q:"What is an endothermic reaction?",a:"A reaction that takes in energy from the surroundings"},
+  {t:"Energy in Reactions",q:"What happens to temperature in an exothermic reaction?",a:"It increases"},
+  {t:"Energy in Reactions",q:"What happens to temperature in an endothermic reaction?",a:"It decreases"},
+  {t:"Energy in Reactions",q:"Give two examples of exothermic reactions.",a:"Combustion and neutralisation"},
+  {t:"Energy in Reactions",q:"What happens to energy when bonds are broken?",a:"Energy is taken in (endothermic)"},
+  {t:"Energy in Reactions",q:"What happens to energy when bonds are formed?",a:"Energy is released (exothermic)"},
+]},
+
+/* ── PHYSICS ── */
+{id:"forces",num:"Phys 1",subject:"phys",title:"Forces",cards:[
+  {t:"Forces Basics",q:"What is a force?",a:"A push, pull or twist"},
+  {t:"Forces Basics",q:"What can forces do to an object?",a:"Change its shape, speed or direction"},
+  {t:"Forces Basics",q:"What is the unit of force?",a:"Newton (N)"},
+  {t:"Forces Basics",q:"What instrument is used to measure force?",a:"A Newton meter"},
+  {t:"Forces Basics",q:"What is a contact force?",a:"A force between objects that are touching"},
+  {t:"Forces Basics",q:"Give two examples of contact forces.",a:"Friction and air resistance"},
+  {t:"Forces Basics",q:"Give one example of a non-contact force.",a:"Gravity or magnetism"},
+  {t:"Forces Basics",q:"Forces always act in ______.",a:"Pairs"},
+  {t:"Springs & Elasticity",q:"What does Hooke's law state?",a:"Extension is proportional to force — if force doubles, extension doubles"},
+  {t:"Springs & Elasticity",q:"What do elastic materials do?",a:"Return to their original shape after stretching"},
+  {t:"Springs & Elasticity",q:"What is the term for stretching?",a:"Extension"},
+  {t:"Friction & Drag",q:"What is friction?",a:"A force that opposes movement between surfaces"},
+  {t:"Friction & Drag",q:"How can friction be reduced?",a:"Using lubrication"},
+  {t:"Friction & Drag",q:"What is a drag force?",a:"A force that opposes motion through a fluid (liquid or gas)"},
+  {t:"Friction & Drag",q:"How can drag be reduced?",a:"Making an object streamlined"},
+  {t:"Gravity & Weight",q:"What is weight?",a:"The force of gravity on an object"},
+  {t:"Gravity & Weight",q:"What is the unit of weight?",a:"Newtons (N)"},
+  {t:"Gravity & Weight",q:"What is the formula linking weight, mass and gravitational field strength?",a:"W = m × g"},
+  {t:"Gravity & Weight",q:"What is the value of gravitational field strength on Earth?",a:"About 10 N/kg"},
+  {t:"Gravity & Weight",q:"What is a gravitational field?",a:"A region where objects with mass experience a force"},
+  {t:"Balanced & Unbalanced Forces",q:"When forces are equal and opposite they are ______.",a:"Balanced"},
+  {t:"Balanced & Unbalanced Forces",q:"What happens when forces are unbalanced?",a:"The speed or direction of the object changes"},
+  {t:"Balanced & Unbalanced Forces",q:"What is the name of the upward force from a surface?",a:"Reaction force (normal force)"},
+]},
+
+{id:"waves",num:"Phys 2",subject:"phys",title:"Waves & Sound",cards:[
+  {t:"Wave Properties",q:"What is a wave?",a:"A vibration that transfers energy"},
+  {t:"Wave Properties",q:"Do waves transfer matter?",a:"No — only energy"},
+  {t:"Wave Properties",q:"What is a transverse wave?",a:"A wave where vibrations are at right angles to the direction of energy transfer"},
+  {t:"Wave Properties",q:"What is a longitudinal wave?",a:"A wave where vibrations are parallel to the direction of energy transfer"},
+  {t:"Wave Properties",q:"Give two examples of transverse waves.",a:"Light waves and water waves"},
+  {t:"Wave Properties",q:"Give one example of a longitudinal wave.",a:"Sound waves"},
+  {t:"Wave Properties",q:"What is the name of the top of a wave?",a:"Crest"},
+  {t:"Wave Properties",q:"What is the name of the bottom of a wave?",a:"Trough"},
+  {t:"Wave Measurements",q:"What is amplitude?",a:"The maximum distance a point moves from its rest position"},
+  {t:"Wave Measurements",q:"What is wavelength?",a:"The distance between two matching points on a wave"},
+  {t:"Wave Measurements",q:"What is frequency?",a:"The number of waves passing a point each second"},
+  {t:"Wave Measurements",q:"What is the unit of frequency?",a:"Hertz (Hz)"},
+  {t:"Wave Measurements",q:"State the wave speed equation.",a:"Wave speed = frequency × wavelength  (v = f × λ)"},
+  {t:"Wave Measurements",q:"What is wave period?",a:"The time for one complete wave to pass a point"},
+  {t:"Wave Measurements",q:"How is period related to frequency?",a:"T = 1 ÷ f  (period = 1 ÷ frequency)"},
+  {t:"Sound",q:"What produces a sound wave?",a:"Vibrations in a medium"},
+  {t:"Sound",q:"Why can't sound travel through space?",a:"There are no particles to vibrate"},
+  {t:"Sound",q:"What is the speed of sound in air?",a:"About 340 m/s"},
+  {t:"Sound",q:"Which state of matter does sound travel fastest in?",a:"Solids — particles are closest together"},
+  {t:"Sound",q:"High pitch sounds have a ______ frequency.",a:"High"},
+  {t:"Sound",q:"Loud sounds have a ______ amplitude.",a:"Large"},
+  {t:"Sound",q:"What is ultrasound?",a:"Sound with a frequency above 20,000 Hz"},
+  {t:"Sound",q:"What is the unit of loudness?",a:"Decibel (dB)"},
+  {t:"Sound",q:"What is an echo?",a:"A sound wave that reflects off a hard, flat surface"},
+  {t:"Sound",q:"What is reverberation?",a:"Sound waves reflecting and overlapping inside a space"},
+  {t:"Sound",q:"Give one use of ultrasound.",a:"Medical scans or measuring water depth"},
+]},
+
+{id:"light",num:"Phys 3",subject:"phys",title:"Light",cards:[
+  {t:"Light Basics",q:"Why can we see objects that do not produce light?",a:"Light reflects off them into our eyes"},
+  {t:"Light Basics",q:"What does an opaque material do?",a:"Does not let light pass through — produces a shadow"},
+  {t:"Light Basics",q:"What does a translucent material do?",a:"Lets some light through but scatters it"},
+  {t:"Light Basics",q:"How does light travel?",a:"In straight lines as waves"},
+  {t:"Light Basics",q:"What is the speed of light?",a:"300,000,000 m/s (3 × 10⁸ m/s)"},
+  {t:"Reflection",q:"State the law of reflection.",a:"Angle of incidence = angle of reflection"},
+  {t:"Reflection",q:"What is a virtual image?",a:"An image that cannot be projected onto a screen"},
+  {t:"Reflection",q:"What is specular reflection?",a:"Reflection from a smooth surface"},
+  {t:"Reflection",q:"What is diffuse reflection?",a:"Reflection from a rough surface"},
+  {t:"Refraction",q:"What is refraction?",a:"When light changes direction because its speed changes as it moves between media"},
+  {t:"The Eye",q:"What type of lens is found in the human eye?",a:"Convex (converging) lens"},
+  {t:"The Eye",q:"Where does the image form in the eye?",a:"On the retina"},
+  {t:"The Eye",q:"Which part of the eye controls pupil size?",a:"The iris"},
+  {t:"The Eye",q:"What is the transparent outer layer of the eye called?",a:"The cornea"},
+  {t:"Colour",q:"State the colours of the visible spectrum in order.",a:"Red, orange, yellow, green, blue, indigo, violet"},
+  {t:"Colour",q:"Which colour of visible light has the highest frequency?",a:"Violet"},
+  {t:"Colour",q:"State the primary colours of light.",a:"Red, green, blue"},
+  {t:"Colour",q:"What does a colour filter do?",a:"It absorbs some colours and lets others pass through"},
+  {t:"Colour",q:"If a red filter is used, what colour of light gets through?",a:"Only red"},
+  {t:"Colour",q:"What colour do we see if all colours are reflected?",a:"White"},
+  {t:"Colour",q:"What colour do we see if all colours are absorbed?",a:"Black"},
+  {t:"Colour",q:"What colour do we see if red and green light are reflected?",a:"Yellow"},
+]},
+
+{id:"space",num:"Phys 4",subject:"phys",title:"Earth & Space",cards:[
+  {t:"The Solar System",q:"What is a star?",a:"A very large ball of hot gas that gives out light"},
+  {t:"The Solar System",q:"What is the solar system?",a:"The Sun and all objects that orbit it"},
+  {t:"The Solar System",q:"What is a planet?",a:"An object that orbits a star"},
+  {t:"The Solar System",q:"What is an asteroid?",a:"A small rocky object that orbits the Sun"},
+  {t:"The Solar System",q:"What is a comet?",a:"An object made of ice and dust that orbits the Sun"},
+  {t:"The Solar System",q:"State the planets in order from the Sun.",a:"Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune"},
+  {t:"The Solar System",q:"Which force keeps the planets in orbit?",a:"Gravity"},
+  {t:"The Solar System",q:"What is a galaxy?",a:"A group of billions of stars"},
+  {t:"The Solar System",q:"Which planet takes longest to orbit the Sun?",a:"Neptune"},
+  {t:"Earth's Motions",q:"What causes day and night?",a:"The Earth rotating on its axis"},
+  {t:"Earth's Motions",q:"How long does one full rotation of the Earth take?",a:"24 hours"},
+  {t:"Earth's Motions",q:"What causes the seasons?",a:"The tilt of the Earth's axis as it orbits the Sun"},
+  {t:"Earth's Motions",q:"How long does Earth take to orbit the Sun?",a:"About 365 days (one year)"},
+  {t:"Earth's Motions",q:"At what angle is the Earth's axis tilted?",a:"About 23.5°"},
+  {t:"Earth's Motions",q:"Why is it warmer when a hemisphere is tilted towards the Sun?",a:"Sunlight is more concentrated (hits a smaller area)"},
+  {t:"The Moon",q:"Is the Moon luminous?",a:"No — it reflects light from the Sun"},
+  {t:"The Moon",q:"Why does the Moon appear to change shape?",a:"We see different amounts of its lit surface from Earth"},
+  {t:"The Moon",q:"How long does the Moon take to orbit the Earth?",a:"About one month"},
+  {t:"The Moon",q:"What is a solar eclipse?",a:"When the Moon is between the Sun and Earth, blocking sunlight"},
+  {t:"The Moon",q:"What is a lunar eclipse?",a:"When Earth is between the Sun and Moon, casting a shadow on the Moon"},
+  {t:"The Moon",q:"What is a satellite?",a:"An object that orbits a planet"},
+  {t:"The Moon",q:"What is a full moon?",a:"The phase where the whole lit side of the Moon is visible"},
+  {t:"The Moon",q:"What is a new moon?",a:"The phase where none of the lit side is visible"},
+]},
+
+];
+
+/* ═══════════════════════════ SUBJECT GROUPS ═══════════════════════════ */
+const bioIds=CHAPTERS.filter(c=>c.subject==='bio').map(c=>c.id);
+const chemIds=CHAPTERS.filter(c=>c.subject==='chem').map(c=>c.id);
+const physIds=CHAPTERS.filter(c=>c.subject==='phys').map(c=>c.id);
+
+/* ═══════════════════════════ STATE ═══════════════════════════ */
+let sel=new Set();
+let learned=new Set();
+let orders={};
+let dark=true;
+
+function saveL(){try{localStorage.setItem('ks3_l',JSON.stringify([...learned]));}catch(e){}}
+function loadL(){try{const s=localStorage.getItem('ks3_l');if(s)learned=new Set(JSON.parse(s));}catch(e){}}
+function saveTh(){try{localStorage.setItem('ks3_t',dark?'d':'l');}catch(e){}}
+function loadTh(){try{const s=localStorage.getItem('ks3_t');if(s){dark=s==='d';apply()}}catch(e){}}
+function apply(){document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.getElementById('theme-btn').textContent=dark?'🌙':'☀️';}
+
+function ck(chId,i){return chId+'|'+i;}
+
+function getOrder(chId){
+  if(!orders[chId])orders[chId]=CHAPTERS.find(c=>c.id===chId).cards.map((_,i)=>i);
+  return orders[chId];
+}
+function shuffleAll(){
+  CHAPTERS.forEach(ch=>{
+    const a=ch.cards.map((_,i)=>i);
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    orders[ch.id]=a;
+  });
+  renderAll();
+}
+
+function setSel(ids){sel=new Set(ids);renderAll();syncBtns();}
+function toggleCh(id){sel.has(id)?sel.delete(id):sel.add(id);renderAll();syncBtns();}
+
+function syncBtns(){
+  document.querySelector('[data-action="bio"]').classList.toggle('active',bioIds.every(id=>sel.has(id))&&chemIds.every(id=>!sel.has(id))&&physIds.every(id=>!sel.has(id)));
+  document.querySelector('[data-action="chem"]').classList.toggle('active',chemIds.every(id=>sel.has(id))&&bioIds.every(id=>!sel.has(id))&&physIds.every(id=>!sel.has(id)));
+  document.querySelector('[data-action="phys"]').classList.toggle('active',physIds.every(id=>sel.has(id))&&bioIds.every(id=>!sel.has(id))&&chemIds.every(id=>!sel.has(id)));
+  document.querySelector('[data-action="all"]').classList.toggle('active',CHAPTERS.every(c=>sel.has(c.id)));
+  document.querySelectorAll('#ch-toggles .sel-btn[data-chid]').forEach(b=>b.classList.toggle('active',sel.has(b.dataset.chid)));
+}
+
+function renderAll(){
+  const cont=document.getElementById('ch-container');
+  document.getElementById('empty-msg').style.display=sel.size?'none':'block';
+  cont.innerHTML='';
+  if(!sel.size){updateSummary();updateGP();return;}
+  CHAPTERS.filter(c=>sel.has(c.id)).forEach(ch=>cont.appendChild(buildSection(ch)));
+  updateSummary();updateGP();
+}
+
+function buildSection(ch){
+  const ord=getOrder(ch.id);
+  const tot=ch.cards.length;
+  const lrn=ord.filter(i=>learned.has(ck(ch.id,i))).length;
+  const pct=tot?lrn/tot*100:0;
+  const subjectClass=ch.subject;
+  const sec=document.createElement('div');
+  sec.className='ch-section';sec.id='sec_'+ch.id;
+  sec.innerHTML=`
+    <div class="ch-header">
+      <div class="ch-num-tag">${ch.num}</div>
+      <div class="subject-tag ${subjectClass}">${ch.subject==='bio'?'Biology':ch.subject==='chem'?'Chemistry':'Physics'}</div>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-stats"><div id="cst_${ch.id}">${lrn}/${tot} learned</div><div class="ch-prog"><div class="ch-prog-fill" id="cpf_${ch.id}" style="width:${pct}%"></div></div></div>
+    </div>
+    <div class="cards-grid" id="grid_${ch.id}"></div>`;
+  const grid=sec.querySelector('#grid_'+ch.id);
+  ord.forEach(idx=>grid.appendChild(buildCard(ch,idx)));
+  return sec;
+}
+
+function buildCard(ch,idx){
+  const c=ch.cards[idx];
+  const key=ck(ch.id,idx);
+  const isL=learned.has(key);
+  const long=(c.q.length+c.a.length)>150;
+  const wrap=document.createElement('div');
+  wrap.className='card-wrap'+(long?' tall':'')+(isL?' is-learned':'');
+  wrap.id='cw_'+ch.id+'_'+idx;
+  wrap.innerHTML=`
+    <div class="card-inner" id="ci_${ch.id}_${idx}">
+      <div class="card-face cf-front">
+        <div class="card-topic-tag">${c.t}</div>
+        <div class="card-q-text">${c.q}</div>
+        <div class="card-footer">
+          <span class="card-hint">tap to reveal →</span>
+          <button class="learned-btn${isL?' is-learned':''}" id="lb_${ch.id}_${idx}" onclick="event.stopPropagation();tL('${ch.id}',${idx})" title="${isL?'Unmark':'Mark as learned'}">${isL?'✓':'○'}</button>
+        </div>
+      </div>
+      <div class="card-face cf-back">
+        <div class="card-back-label">answer</div>
+        <div class="card-a-text">${c.a}</div>
+        <div class="card-footer">
+          <span class="card-hint">← tap to flip back</span>
+          <button class="learned-btn${isL?' is-learned':''}" onclick="event.stopPropagation();tL('${ch.id}',${idx})" title="${isL?'Unmark':'Mark as learned'}">${isL?'✓':'○'}</button>
+        </div>
+      </div>
+    </div>`;
+  wrap.addEventListener('click',()=>{document.getElementById('ci_'+ch.id+'_'+idx).classList.toggle('flipped');});
+  return wrap;
+}
+
+function tL(chId,idx){
+  const key=ck(chId,idx);
+  learned.has(key)?learned.delete(key):learned.add(key);
+  saveL();
+  const isL=learned.has(key);
+  const wrap=document.getElementById('cw_'+chId+'_'+idx);
+  if(wrap){
+    wrap.classList.toggle('is-learned',isL);
+    wrap.querySelectorAll('.learned-btn').forEach(b=>{b.classList.toggle('is-learned',isL);b.textContent=isL?'✓':'○';});
+  }
+  updateChProg(chId);updateSummary();updateGP();
+}
+
+function updateChProg(chId){
+  const ch=CHAPTERS.find(c=>c.id===chId);if(!ch)return;
+  const ord=getOrder(chId);
+  const tot=ch.cards.length;
+  const lrn=ord.filter(i=>learned.has(ck(chId,i))).length;
+  const pf=document.getElementById('cpf_'+chId);if(pf)pf.style.width=(tot?lrn/tot*100:0)+'%';
+  const st=document.getElementById('cst_'+chId);if(st)st.textContent=lrn+'/'+tot+' learned';
+}
+
+function updateSummary(){
+  let ts=0,tl=0;
+  CHAPTERS.filter(c=>sel.has(c.id)).forEach(ch=>{
+    const o=getOrder(ch.id);ts+=o.length;tl+=o.filter(i=>learned.has(ck(ch.id,i))).length;
+  });
+  document.getElementById('sum-shown').textContent=ts+' cards shown';
+  document.getElementById('sum-learned').textContent=tl+' learned';
+}
+
+function updateGP(){
+  let tot=0,lrn=0;
+  CHAPTERS.forEach(ch=>{ch.cards.forEach((_,i)=>{tot++;if(learned.has(ck(ch.id,i)))lrn++;});});
+  document.getElementById('gp-bar').style.width=(tot?lrn/tot*100:0)+'%';
+  document.getElementById('gp-text').textContent=lrn+' of '+tot+' learned (all topics)';
+}
+
+function resetVisible(){
+  CHAPTERS.filter(c=>sel.has(c.id)).forEach(ch=>ch.cards.forEach((_,i)=>learned.delete(ck(ch.id,i))));
+  saveL();renderAll();
+}
+
+function buildToggles(){
+  const w=document.getElementById('ch-toggles');
+  CHAPTERS.forEach(ch=>{
+    const b=document.createElement('button');
+    b.className='sel-btn '+ch.subject;
+    b.dataset.chid=ch.id;
+    b.textContent=ch.num;b.title=ch.title;
+    b.onclick=()=>toggleCh(ch.id);
+    w.appendChild(b);
+  });
+}
+
+/* ═══════════════════════════ EVENTS ═════════════════════════ */
+document.querySelector('[data-action="bio"]').onclick=()=>setSel(bioIds);
+document.querySelector('[data-action="chem"]').onclick=()=>setSel(chemIds);
+document.querySelector('[data-action="phys"]').onclick=()=>setSel(physIds);
+document.querySelector('[data-action="all"]').onclick=()=>setSel(CHAPTERS.map(c=>c.id));
+document.getElementById('shuffle-btn').onclick=shuffleAll;
+document.getElementById('theme-btn').onclick=()=>{dark=!dark;apply();saveTh();};
+document.getElementById('reset-btn').onclick=resetVisible;
+
+/* ═══════════════════════════ INIT ═══════════════════════════ */
+loadL();loadTh();buildToggles();updateGP();
+document.getElementById('empty-msg').style.display='block';
+</script>
+</body>
+</html>
